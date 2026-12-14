@@ -55,7 +55,7 @@ Paid tiers sell aggregation, workflow, compliance and support.
 
 ## Go to market
 
-1. **Developer adoption.** Free CLI and GitHub Action, `npx crowsnest`,
+1. **Developer adoption.** Free CLI and GitHub Action, `npx @muhammadaiez/crowsnest`,
    GitHub Marketplace listing and SARIF in the Security tab. Publish "we scanned the
    top 1,000 agent-enabled repos" research *in aggregate, after disclosure*,
    never naming projects that have not fixed.

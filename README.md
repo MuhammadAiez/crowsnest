@@ -20,6 +20,12 @@ Zero runtime dependencies · runs offline · never prints your secrets · MIT
 ## Try it
 
 ```bash
+npx @muhammadaiez/crowsnest scan /path/to/your/repo    # no install, zero dependencies
+```
+
+Or from source:
+
+```bash
 git clone https://github.com/MuhammadAiez/crowsnest && cd crowsnest
 npm run demo          # builds an insecure repo, scans it, watches it, tampers with the log
 node bin/crowsnest.js scan /path/to/your/repo
@@ -121,7 +127,7 @@ in [ETHICS.md](ETHICS.md), what it does and does not protect against in
 ## Library use
 
 ```js
-import { scan, toSarif } from "crowsnest";
+import { scan, toSarif } from "@muhammadaiez/crowsnest";
 const result = await scan("/repo", { history: true });
 console.log(result.findings.length, toSarif(result));
 ```
