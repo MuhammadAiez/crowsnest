@@ -1,0 +1,15 @@
+# Keep pinned action SHAs and npm tooling current. Updates arrive as PRs
+# and must pass the Crow's Nest check like any other change.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
