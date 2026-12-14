@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { scan } from "../src/index.js";
 import { makeRepo, insecure, fake, git } from "./fixture.js";
 import { classifySpec } from "../src/rules/deps.js";
-import { secretsInLine } from "../src/rules/secrets.js";
+import { secretsInLine, checkSecrets } from "../src/rules/secrets.js";
 
 const ids = (r) => r.findings.map((f) => f.ruleId);
 const at = (r, id) => r.findings.filter((f) => f.ruleId === id);
@@ -120,4 +120,11 @@ test("templates and split example values are not secrets", () => {
   assert.equal(secretsInLine("DATABASE_URL=postgres://admin:${SECRETS.dbPassword}@db:5432/app").length, 0);
   assert.equal(secretsInLine('awsSecret: "wJalrXUtnFEMI/K7MDENG/" + "bPxRfiCYEXAMPLEKEY",').length, 0);
   assert.equal(secretsInLine("postgres://admin:" + "s3cr3tPa55w0rd@db.internal:5432/app").length, 1);
+});
+
+test("hostile input cannot stall the scanner (ReDoS guard)", () => {
+  const text = ["a".repeat(3999), "x_".repeat(1999) + "=", "postgres://" + "a".repeat(3980), "token" + "a".repeat(3990)].join("\n").repeat(60);
+  const t = Date.now();
+  checkSecrets({ path: "x.sh", text });
+  assert.ok(Date.now() - t < 3000, `secrets rule took ${Date.now() - t} ms on 1 MB of crafted input`);
 });

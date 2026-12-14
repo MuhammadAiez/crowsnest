@@ -20,7 +20,7 @@ export const PROVIDER_PATTERNS = [
   { name: "PyPI token", re: /\bpypi-AgEIcHlwaS5vcmc[A-Za-z0-9_-]{50,}/g },
   { name: "SendGrid key", re: /\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}\b/g },
   { name: "Twilio key", re: /\bSK[0-9a-f]{32}\b/g },
-  { name: "Database URL with password", re: /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqps?):\/\/[^\s:@/"']+:[^\s@/"']{6,}@[^\s"']+/g },
+  { name: "Database URL with password", re: /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqps?):\/\/[^\s:@/"']{1,128}:[^\s@/"']{6,128}@[^\s"']{1,256}/g },
 ];
 
 const PRIVATE_KEY = /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY(?: BLOCK)?-----/;
@@ -29,7 +29,7 @@ const ENV_FILE = /(?:^|\/)\.env(?:\.[^/]+)?$/;
 const ENV_OK = /\.(?:example|sample|template|dist|defaults?)$/i;
 
 const ASSIGN =
-  /([A-Za-z0-9_.-]*(?:secret|token|passw(?:or)?d|pwd|api[_-]?key|apikey|private[_-]?key|access[_-]?key|client[_-]?secret|auth[_-]?key|credential)[A-Za-z0-9_.-]*)["']?\s*(?::=|=>|[:=])\s*["'`]?([^\s"'`,;)}\]]{16,})/gi;
+  /([A-Za-z0-9_.-]{0,40}(?:secret|token|passw(?:or)?d|pwd|api[_-]?key|apikey|private[_-]?key|access[_-]?key|client[_-]?secret|auth[_-]?key|credential)[A-Za-z0-9_.-]{0,40})["']?\s{0,8}(?::=|=>|[:=])\s{0,8}["'`]?([^\s"'`,;)}\]]{16,512})/gi;
 
 const PLACEHOLDER = /example|placeholder|dummy|sample|changeme|change_me|your[_-]|xxxx|\*\*\*|<[^>]*>|\$\{|\{\{|redacted|test|fake|mock|todo|^0+$/i;
 const INDIRECT = /^(?:process\.env|os\.environ|env\.|secrets\.|vars\.|import\.meta|getenv|\$)/;
