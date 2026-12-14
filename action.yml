@@ -52,7 +52,7 @@ runs:
         echo "exit=$?" >> "$GITHUB_OUTPUT"
     - name: Upload SARIF
       if: always() && inputs.sarif == 'true'
-      uses: github/codeql-action/upload-sarif@9887d98ae49f1f598651b556d8c8f02f3ea065cb # v3.27.0
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
       with:
         sarif_file: ${{ steps.scan.outputs.sarif-file }}
         category: crowsnest
