@@ -233,7 +233,7 @@ jobs:
         with:
           node-version: "22"
       - name: Crow's Nest
-        run: npx --yes crowsnest@${VERSION} scan --history --format sarif --output crowsnest.sarif
+        run: npx --yes @muhammadaiez/crowsnest@${VERSION} scan --history --format sarif --output crowsnest.sarif
       - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: always()
         with:
