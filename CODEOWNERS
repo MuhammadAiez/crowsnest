@@ -1,0 +1,5 @@
+# Changes to CI, policy and rules need an owner's review.
+*                    @MuhammadAiez
+/.github/            @MuhammadAiez
+/.crowsnest.json     @MuhammadAiez
+/src/rules/          @MuhammadAiez

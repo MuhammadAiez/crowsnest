@@ -1,0 +1,20 @@
+{
+  "name": "crowsnest",
+  "version": "0.1.0",
+  "description": "A security lookout for your repository: leaked secrets, poisoned CI, AI-agent prompt injection and supply-chain risk, enforced by policy with a tamper-evident audit log. Zero dependencies.",
+  "type": "module",
+  "bin": { "crowsnest": "bin/crowsnest.js" },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": ["bin", "src", "README.md", "LICENSE", "SECURITY.md", "ETHICS.md", "docs"],
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "scan": "node bin/crowsnest.js scan",
+    "demo": "node examples/demo.js"
+  },
+  "keywords": ["security", "secrets", "github-actions", "supply-chain", "sarif", "prompt-injection", "mcp", "ai-agents", "devsecops", "policy"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/MuhammadAiez/crowsnest.git" }
+}

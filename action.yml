@@ -1,0 +1,64 @@
+name: "Crow's Nest"
+description: "Repository security lookout: leaked secrets, poisoned CI, AI-agent prompt injection and supply-chain risk, enforced by policy."
+author: "MuhammadAiez"
+branding:
+  icon: "eye"
+  color: "gray-dark"
+inputs:
+  path:
+    description: "Directory to scan."
+    required: false
+    default: "."
+  history:
+    description: "Also search git history for leaked credentials (checkout needs fetch-depth: 0)."
+    required: false
+    default: "true"
+  fail-on:
+    description: "critical, high, medium, low, info or never. Empty uses the policy file."
+    required: false
+    default: ""
+  github-settings:
+    description: "Also check branch protection and security settings (read-only API calls with the job token)."
+    required: false
+    default: "false"
+  sarif:
+    description: "Upload results to GitHub code scanning (needs security-events: write)."
+    required: false
+    default: "true"
+outputs:
+  sarif-file:
+    description: "Path to the SARIF report."
+    value: ${{ steps.scan.outputs.sarif-file }}
+runs:
+  using: "composite"
+  steps:
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        CN_PATH: ${{ inputs.path }}
+        CN_HISTORY: ${{ inputs.history }}
+        CN_FAIL_ON: ${{ inputs.fail-on }}
+        CN_GITHUB: ${{ inputs.github-settings }}
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        args=(scan "$CN_PATH" --format sarif --output "$RUNNER_TEMP/crowsnest.sarif")
+        [ "$CN_HISTORY" = "true" ] && args+=(--history)
+        [ -n "$CN_FAIL_ON" ] && args+=(--fail-on "$CN_FAIL_ON")
+        [ "$CN_GITHUB" = "true" ] && args+=(--github "$GITHUB_REPOSITORY")
+        echo "sarif-file=$RUNNER_TEMP/crowsnest.sarif" >> "$GITHUB_OUTPUT"
+        set +e
+        node "$GITHUB_ACTION_PATH/bin/crowsnest.js" "${args[@]}"
+        echo "exit=$?" >> "$GITHUB_OUTPUT"
+    - name: Upload SARIF
+      if: always() && inputs.sarif == 'true'
+      uses: github/codeql-action/upload-sarif@9887d98ae49f1f598651b556d8c8f02f3ea065cb # v3.27.0
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif-file }}
+        category: crowsnest
+    - name: Gate
+      if: always()
+      shell: bash
+      env:
+        CN_EXIT: ${{ steps.scan.outputs.exit }}
+      run: exit "${CN_EXIT:-2}"
