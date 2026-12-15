@@ -1,0 +1,23 @@
+name: False positive
+description: Crow's Nest flagged something that is not a risk.
+labels: ["false-positive"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you: precision is how a scanner earns trust. **Never paste a real secret here.** Replace credential values with `REDACTED` but keep their shape (prefix and length).
+  - type: input
+    id: rule
+    attributes: { label: Rule ID, placeholder: SEC003 }
+    validations: { required: true }
+  - type: textarea
+    id: sample
+    attributes: { label: Minimal example that triggers it, render: text }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: Why this is not a risk }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: crowsnest --version }

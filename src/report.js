@@ -3,7 +3,7 @@ import { RULES, RULE_MAP } from "./rules/catalog.js";
 import { SEVERITIES, sevRank } from "./util.js";
 import { failThreshold } from "./policy.js";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
 const INFO_URI = "https://github.com/MuhammadAiez/crowsnest";
 
 /** @typedef {Awaited<ReturnType<typeof import("./scan.js").scan>>} ScanResult */
@@ -107,4 +107,36 @@ export function toSarif(r) {
       results: [...r.findings.map((f) => result(f, false)), ...r.suppressed.map((f) => result(f, true))],
     }],
   }, null, 2);
+}
+
+/** @param {string} s */
+const mdCell = (s) => String(s).replace(/\|/g, "\\|").replace(/\r?\n/g, " ").replace(/</g, "&lt;");
+const ICON = { critical: "🟥", high: "🟧", medium: "🟨", low: "🟦", info: "⬜" };
+
+/**
+ * GitHub-flavoured Markdown, for job summaries and PR comments.
+ * @param {ScanResult} r
+ * @param {{max?:number}} [o]
+ */
+export function toMarkdown(r, o = {}) {
+  const s = summarize(r);
+  const max = o.max ?? 50;
+  const lines = [];
+  lines.push(`### ${s.passed ? "✅" : "❌"} Crow's Nest: ${s.passed ? "passed" : `${s.failing} finding(s) at ${s.failOn} or above`}`);
+  lines.push("");
+  lines.push(`Policy **${r.policy.profile}** · ${r.stats.files} files · ${s.total} finding(s)${s.suppressed ? ` · ${s.suppressed} suppressed` : ""}${s.baselined ? ` · ${s.baselined} in baseline` : ""}`);
+  lines.push("");
+  if (r.findings.length) {
+    lines.push("| | Rule | Where | Finding |", "| --- | --- | --- | --- |");
+    for (const f of r.findings.slice(0, max)) {
+      const rule = RULE_MAP.get(f.ruleId);
+      lines.push(`| ${ICON[/** @type {keyof typeof ICON} */ (f.severity)]} ${f.severity} | \`${f.ruleId}\` ${mdCell(rule?.title ?? "")} | \`${mdCell(f.path)}${f.line > 1 ? `:${f.line}` : ""}\` | ${mdCell(f.message)} |`);
+    }
+    if (r.findings.length > max) lines.push("", `…and ${r.findings.length - max} more. Download the SARIF report for the full list.`);
+    lines.push("", "<details><summary>How to fix</summary>", "");
+    for (const id of [...new Set(r.findings.map((f) => f.ruleId))]) lines.push(`- **${id}**: ${mdCell(RULE_MAP.get(id)?.fix ?? "")}`);
+    lines.push("", "</details>");
+  }
+  for (const n of r.notes) lines.push("", `> ${mdCell(n)}`);
+  return lines.join("\n");
 }

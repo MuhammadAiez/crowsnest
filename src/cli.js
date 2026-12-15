@@ -1,8 +1,9 @@
 // @ts-check
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync, appendFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { scan } from "./scan.js";
-import { toJson, toSarif, toText, summarize, VERSION } from "./report.js";
+import { toJson, toSarif, toText, toMarkdown, summarize, VERSION } from "./report.js";
+import { installHook, uninstallHook } from "./hook.js";
 import { appendAudit, verifyAudit } from "./audit.js";
 import { watch } from "./watch.js";
 import { RULES } from "./rules/catalog.js";
@@ -17,6 +18,7 @@ Usage
   crowsnest scan [dir]        Scan once (default command)
   crowsnest watch [dir]       Re-scan on every change; print new and resolved findings
   crowsnest init [dir]        Write a policy, SECURITY.md and a CI workflow (never overwrites)
+  crowsnest hook install|uninstall [dir]   Scan staged files before every git commit
   crowsnest baseline [dir]    Accept today's findings; later scans fail only on new ones
   crowsnest suppress <fingerprint|RULE> --reason "..." --owner @you [--days 30] [--path glob]
   crowsnest verify-log [dir]  Check the audit log has not been edited
@@ -24,7 +26,9 @@ Usage
   crowsnest profiles          List policy profiles
 
 Scan options
-  --format text|json|sarif    Output format (default text)
+  --format text|json|sarif|markdown   Output format (default text)
+  --summary <file>            Also append a Markdown summary (e.g. $GITHUB_STEP_SUMMARY)
+  --staged                    Only files staged for commit, read from the index
   --output <file>             Write the report to a file
   --fail-on <severity|never>  Override the policy threshold
   --history                   Also search git history for leaked credentials
@@ -42,7 +46,7 @@ export function parseArgs(argv) {
   const flags = {};
   /** @type {string[]} */
   const pos = [];
-  const valued = new Set(["format", "output", "fail-on", "max-commits", "policy", "reason", "owner", "days", "path", "profile"]);
+  const valued = new Set(["format", "output", "fail-on", "max-commits", "policy", "summary", "reason", "owner", "days", "path", "profile"]);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a.startsWith("--")) {
@@ -81,7 +85,7 @@ export async function main(argv, io = {}) {
     const { flags, pos } = parseArgs(argv);
     if (flags.help) { out(HELP); return 0; }
     if (flags.version) { out(VERSION); return 0; }
-    const known = ["scan", "watch", "init", "baseline", "suppress", "verify-log", "rules", "profiles", "help"];
+    const known = ["scan", "watch", "hook", "init", "baseline", "suppress", "verify-log", "rules", "profiles", "help"];
     const cmd = known.includes(pos[0]) ? /** @type {string} */ (pos.shift()) : "scan";
     if (cmd === "help") { out(HELP); return 0; }
 
@@ -93,6 +97,17 @@ export async function main(argv, io = {}) {
     if (cmd === "profiles") {
       for (const [k, p] of Object.entries(PROFILES)) out(`${k.padEnd(9)} fail on ${p.failOn.padEnd(9)} ${p.description}`);
       return 0;
+    }
+
+    if (cmd === "hook") {
+      const action = pos.shift();
+      const dir = resolve(pos[0] || ".");
+      if (action !== "install" && action !== "uninstall") throw new UsageError("usage: crowsnest hook install|uninstall [dir]");
+      let r;
+      try { r = action === "install" ? installHook(dir, { force: !!flags.force }) : uninstallHook(dir); }
+      catch { throw new UsageError(`${dir} is not a git repository`); }
+      (r.ok ? out : err)(r.message);
+      return r.ok ? 0 : 2;
     }
 
     const root = resolve(pos[0] || ".");
@@ -134,10 +149,11 @@ export async function main(argv, io = {}) {
     }
 
     const fmt = String(flags.format || "text");
-    if (!["text", "json", "sarif"].includes(fmt)) throw new UsageError(`Unknown format ${fmt}`);
+    if (!["text", "json", "sarif", "markdown"].includes(fmt)) throw new UsageError(`Unknown format ${fmt}`);
     const result = await scan(root, {
       policyFile: /** @type {string|undefined} */ (flags.policy),
       history: !!flags.history,
+      staged: !!flags.staged,
       maxCommits: flags["max-commits"] ? Number(flags["max-commits"]) : undefined,
       github: /** @type {string|boolean|undefined} */ (flags.github),
       baseline: cmd === "baseline" || flags["no-baseline"] ? undefined : loadBaseline(root),
@@ -152,7 +168,8 @@ export async function main(argv, io = {}) {
       return 0;
     }
 
-    const report = fmt === "json" ? toJson(result) : fmt === "sarif" ? toSarif(result) : toText(result, { color: !flags.output && process.stdout.isTTY && !process.env.NO_COLOR });
+    if (typeof flags.summary === "string") appendFileSync(flags.summary, toMarkdown(result) + "\n");
+    const report = fmt === "json" ? toJson(result) : fmt === "sarif" ? toSarif(result) : fmt === "markdown" ? toMarkdown(result) : toText(result, { color: !flags.output && process.stdout.isTTY && !process.env.NO_COLOR });
     if (typeof flags.output === "string") {
       mkdirSync(dirname(resolve(flags.output)), { recursive: true });
       writeFileSync(flags.output, report + "\n");

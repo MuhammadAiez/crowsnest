@@ -34,7 +34,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-      - run: node bin/crowsnest.js scan --history --format sarif --output crowsnest.sarif
+      - run: node bin/crowsnest.js scan --history --format sarif --output crowsnest.sarif --summary "$GITHUB_STEP_SUMMARY"
       # Code scanning uploads need a public repo or GitHub Advanced Security;
       # private repos keep the report as a build artifact instead.
       - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7

@@ -42,7 +42,7 @@ runs:
         CN_GITHUB: ${{ inputs.github-settings }}
         GITHUB_TOKEN: ${{ github.token }}
       run: |
-        args=(scan "$CN_PATH" --format sarif --output "$RUNNER_TEMP/crowsnest.sarif")
+        args=(scan "$CN_PATH" --format sarif --output "$RUNNER_TEMP/crowsnest.sarif" --summary "$GITHUB_STEP_SUMMARY")
         [ "$CN_HISTORY" = "true" ] && args+=(--history)
         [ -n "$CN_FAIL_ON" ] && args+=(--fail-on "$CN_FAIL_ON")
         [ "$CN_GITHUB" = "true" ] && args+=(--github "$GITHUB_REPOSITORY")

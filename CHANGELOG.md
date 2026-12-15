@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 (2026-12-16)
+
+- **Pre-commit hook:** `crowsnest hook install` blocks commits that add secrets or risky changes. It scans the staged content from the index, never overwrites a hook it did not write, and runs a pinned version.
+- **`--staged`:** scan only what will be committed.
+- **Markdown output:** `--format markdown`, and `--summary <file>` to append a summary (the GitHub Action now writes one to the job page).
+- **Trust:** releases carry npm provenance; OpenSSF Scorecard runs weekly; contribution guide, code of conduct, and issue templates for false positives and missed risks.
+
 ## 0.1.0 (2026-12-14)
 
 First release.

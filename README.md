@@ -7,6 +7,12 @@ files, unpinned MCP servers, and supply-chain drift. It enforces a reviewed
 policy with owned, expiring exceptions and records every decision in a
 tamper-evident audit log.
 
+[![npm](https://img.shields.io/npm/v/@muhammadaiez/crowsnest?color=cb3837)](https://www.npmjs.com/package/@muhammadaiez/crowsnest)
+[![CI](https://github.com/MuhammadAiez/crowsnest/actions/workflows/ci.yml/badge.svg)](https://github.com/MuhammadAiez/crowsnest/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/MuhammadAiez/crowsnest/badge)](https://securityscorecards.dev/viewer/?uri=github.com/MuhammadAiez/crowsnest)
+[![runtime deps](https://img.shields.io/badge/runtime%20deps-0-brightgreen)](package.json)
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Zero runtime dependencies · runs offline · never prints your secrets · MIT
 
 ```
@@ -21,6 +27,7 @@ Zero runtime dependencies · runs offline · never prints your secrets · MIT
 
 ```bash
 npx @muhammadaiez/crowsnest scan /path/to/your/repo    # no install, zero dependencies
+npx @muhammadaiez/crowsnest hook install               # block secrets before they are committed
 ```
 
 Or from source:
@@ -71,6 +78,8 @@ crowsnest scan                         # one scan; exit 1 if anything at the thr
 crowsnest scan --history --github      # plus git history and repository settings
 crowsnest scan --format sarif --output crowsnest.sarif
 crowsnest watch                        # live: NEW / RESOLVED as you edit
+crowsnest hook install                 # pre-commit: scan staged files, block risky commits
+crowsnest scan --staged                # what the hook runs: the index, not the working tree
 crowsnest baseline                     # adopt on a legacy repo: fail only on new findings
 crowsnest suppress <fingerprint> --reason "..." --owner @team --days 30
 crowsnest verify-log                   # prove the audit trail was not edited
@@ -88,13 +97,29 @@ permissions:
 steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     with: { fetch-depth: 0, persist-credentials: false }
-  - uses: MuhammadAiez/crowsnest@<commit-sha> # v0.1.0
+  - uses: MuhammadAiez/crowsnest@<commit-sha> # v0.1.1 (pin the release commit, like every action)
     with:
       history: "true"
 ```
 
-Findings appear in the repository's **Security → Code scanning** tab. Make the
+Findings appear in the repository's **Security → Code scanning** tab, and a
+Markdown summary is added to the job page. Make the
 check required in your branch ruleset so it cannot be skipped.
+
+## Why you can trust it
+
+A security tool asks for a lot of trust, so Crow's Nest is built to be checked, not believed:
+
+- **Read all of it.** About 1,700 lines of plain JavaScript, no dependencies, no build step. What you read is what runs.
+- **Verify where it came from.** Releases are published from GitHub Actions with
+  [npm provenance](https://docs.npmjs.com/generating-provenance-statements): npm shows the exact commit and workflow that built each version.
+- **Independent score.** [OpenSSF Scorecard](https://securityscorecards.dev/viewer/?uri=github.com/MuhammadAiez/crowsnest) grades this repository's practices every week.
+- **It holds itself to its own rules.** Every push is scanned by Crow's Nest under the `strict` profile, git history included. Actions are pinned to commit SHAs; tokens are read-only by default.
+- **It doesn't phone home.** No telemetry and no network calls unless you pass `--github`, which only makes `GET` requests. Tests assert that secrets never appear in any output format.
+- **Clear limits.** [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) lists what it does not catch.
+
+Found a false positive or a missed risk? [Open an issue](https://github.com/MuhammadAiez/crowsnest/issues/new/choose); precision reports are the most valuable contribution.
+Found a vulnerability in Crow's Nest itself? Report it [privately](SECURITY.md).
 
 ## Policy, not just a scanner
 
