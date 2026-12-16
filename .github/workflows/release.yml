@@ -1,6 +1,9 @@
 name: release
 # Publishes to npm when a version tag (v1.2.3) is pushed. The tag must match
 # package.json, and the tests and Crow's Nest's own strict scan must pass first.
+# The exact tarball published to npm is signed with a Sigstore build-provenance
+# attestation and attached to the GitHub release with its checksum, so anyone
+# can verify it: gh attestation verify <file>.tgz --repo MuhammadAiez/crowsnest
 on:
   push:
     tags: ["v*.*.*"]
@@ -13,8 +16,9 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      id-token: write # npm provenance (public repos)
+      contents: write # attach signed artifacts to the GitHub release
+      id-token: write # Sigstore signing for npm and GitHub provenance
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,10 +37,31 @@ jobs:
       - run: npm test
       - name: Crow's Nest guards its own release
         run: node bin/crowsnest.js scan --history --no-audit
-      - name: Publish
+      - name: Pack
+        id: pack
+        run: |
+          file="$(npm pack --silent | tail -1)"
+          sha256sum "$file" > "$file.sha256"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+      - name: Sign build provenance (Sigstore)
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ steps.pack.outputs.file }}
+      - name: Publish the same tarball to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          PROVENANCE: ${{ github.event.repository.private && 'false' || 'true' }}
+          FILE: ${{ steps.pack.outputs.file }}
         run: |
           if [ -z "$NODE_AUTH_TOKEN" ]; then echo "NPM_TOKEN secret is not set"; exit 1; fi
-          if [ "$PROVENANCE" = "true" ]; then npm publish --provenance; else npm publish; fi
+          npm publish "./$FILE" --provenance
+      - name: Attach signed artifacts to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          FILE: ${{ steps.pack.outputs.file }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE" "$FILE.sigstore.json"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "$TAG" --notes "See CHANGELOG.md."
+          gh release upload "$TAG" "$FILE" "$FILE.sha256" "$FILE.sigstore.json" --clobber
