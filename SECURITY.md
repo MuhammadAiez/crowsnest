@@ -60,6 +60,15 @@ Verify what you installed:
 npm audit signatures
 ```
 
+Each GitHub release also carries the same tarball, its SHA-256 checksum and a
+Sigstore-signed build-provenance bundle (`*.sigstore.json`). To verify a
+download came from this repository's release workflow:
+
+```bash
+gh attestation verify muhammadaiez-crowsnest-<version>.tgz --repo MuhammadAiez/crowsnest
+sha256sum -c muhammadaiez-crowsnest-<version>.tgz.sha256
+```
+
 The repository's security practices are graded weekly by
 [OpenSSF Scorecard](https://securityscorecards.dev/viewer/?uri=github.com/MuhammadAiez/crowsnest).
 

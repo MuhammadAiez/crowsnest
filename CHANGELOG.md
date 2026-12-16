@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-16)
+
+- **Signed releases:** every GitHub release now carries the npm tarball, its SHA-256 checksum and a Sigstore-signed SLSA build-provenance bundle (`.sigstore.json`). The tarball attached to the release is byte-for-byte the one published to npm. Verify with `gh attestation verify <file>.tgz --repo MuhammadAiez/crowsnest`.
+
 ## 0.1.1 (2026-12-16)
 
 - **Pre-commit hook:** `crowsnest hook install` blocks commits that add secrets or risky changes. It scans the staged content from the index, never overwrites a hook it did not write, and runs a pinned version.
