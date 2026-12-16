@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability in Crow's Nest
+    url: https://github.com/MuhammadAiez/crowsnest/security/advisories/new
+    about: Please report vulnerabilities privately, not as issues.

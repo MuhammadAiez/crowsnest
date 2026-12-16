@@ -1,6 +1,6 @@
 {
   "name": "@muhammadaiez/crowsnest",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A security lookout for your repository: leaked secrets, poisoned CI, AI-agent prompt injection and supply-chain risk, enforced by policy with a tamper-evident audit log. Zero dependencies.",
   "type": "module",
   "bin": {

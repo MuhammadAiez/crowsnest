@@ -46,15 +46,29 @@ export function listFiles(root, ignored) {
 }
 
 /**
+ * Paths staged for the next commit (added, copied, modified, renamed).
  * @param {string} root
- * @param {{policyFile?:string, history?:boolean, maxCommits?:number, github?:string|boolean, baseline?:Set<string>, now?:Date, fetchImpl?:typeof fetch}} [opts]
+ * @param {(p:string)=>boolean} ignored
+ */
+export function listStaged(root, ignored) {
+  const out = execFileSync("git", ["-C", root, "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"], { maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
+  return out.toString("utf8").split("\0").filter((p) => p && !ignored(p));
+}
+
+/**
+ * @param {string} root
+ * @param {{staged?:boolean, policyFile?:string, history?:boolean, maxCommits?:number, github?:string|boolean, baseline?:Set<string>, now?:Date, fetchImpl?:typeof fetch}} [opts]
  */
 export async function scan(root, opts = {}) {
   const started = Date.now();
   const policy = loadPolicy(root, opts.policyFile);
   const ignored = matcher([...ALWAYS_IGNORE, ...policy.ignorePaths]);
-  const paths = listFiles(root, ignored);
-  const fileSet = new Set(paths);
+  // In --staged mode (pre-commit hook) only staged files are checked, and
+  // their content is read from the index: what will be committed, not what
+  // happens to be on disk.
+  const all = listFiles(root, ignored);
+  const paths = opts.staged ? listStaged(root, ignored) : all;
+  const fileSet = new Set(all);
   /** @type {any[]} */
   const raw = [];
   let bytes = 0;
@@ -63,7 +77,9 @@ export async function scan(root, opts = {}) {
   /** @param {string} p */
   const readText = (p) => {
     try {
-      const buf = readFileSync(join(root, p));
+      const buf = opts.staged
+        ? execFileSync("git", ["-C", root, "show", `:${p}`], { maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] })
+        : readFileSync(join(root, p));
       if (buf.length > policy.maxFileBytes) { skipped++; return null; }
       bytes += buf.length;
       if (buf.subarray(0, 8000).includes(0)) return null;
@@ -79,7 +95,7 @@ export async function scan(root, opts = {}) {
     raw.push(...checkCode(file));
     raw.push(...checkDeps(file, fileSet));
   }
-  raw.push(...checkHygiene(fileSet, (p) => (fileSet.has(p) ? readText(p) : null)));
+  if (!opts.staged) raw.push(...checkHygiene(fileSet, (p) => (fileSet.has(p) ? readText(p) : null)));
 
   /** @type {string[]} */
   const notes = [];
