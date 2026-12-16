@@ -2,8 +2,15 @@
 
 ## Reporting a vulnerability
 
-Please **do not open a public issue**. Report privately through GitHub:
-**Security → Report a vulnerability** on this repository.
+Please **do not open a public issue**. Report privately through GitHub's
+private vulnerability reporting:
+
+**https://github.com/MuhammadAiez/crowsnest/security/advisories/new**
+
+(or **Security → Report a vulnerability** on the repository page). Only the
+maintainer can see the report. If that form is unavailable, open an issue
+that says only "security contact requested", with no details, and we will
+reach out privately.
 
 Include what you found, how to reproduce it and the impact you expect. We will:
 
@@ -31,6 +38,30 @@ log, GitHub Action and CLI. Of special interest:
 
 Out of scope: findings in your own repositories (that is the product working),
 and denial of service through repositories larger than the documented limits.
+
+## Disclosure process
+
+1. You report privately; we confirm receipt within 3 business days.
+2. We reproduce, assess severity (CVSS) and agree a fix timeline with you.
+3. We prepare the fix in a private security advisory and request a CVE where
+   warranted.
+4. We release the fix, publish the advisory with credit to you, and note it in
+   the [CHANGELOG](CHANGELOG.md).
+5. Default embargo: 90 days from the report, shorter if the issue is being
+   exploited, longer only by mutual agreement.
+
+## Verifying a release
+
+Every npm release is built and published by GitHub Actions with
+[npm provenance](https://docs.npmjs.com/generating-provenance-statements).
+Verify what you installed:
+
+```bash
+npm audit signatures
+```
+
+The repository's security practices are graded weekly by
+[OpenSSF Scorecard](https://securityscorecards.dev/viewer/?uri=github.com/MuhammadAiez/crowsnest).
 
 ## Supported versions
 
