@@ -8,6 +8,7 @@ on:
   schedule:
     - cron: "23 6 * * 2"
   branch_protection_rule:
+  workflow_dispatch: # manual "Run workflow" button
 permissions: read-all
 jobs:
   analysis:
