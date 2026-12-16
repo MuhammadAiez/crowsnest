@@ -1,4 +1,4 @@
-name: "Crow's Nest"
+name: "Crow's Nest Repo Guard"
 description: "Repository security lookout: leaked secrets, poisoned CI, AI-agent prompt injection and supply-chain risk, enforced by policy."
 author: "MuhammadAiez"
 branding:
