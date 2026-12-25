@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 (2026-12-25)
+
+- **SLSA provenance file:** releases also carry `<file>.tgz.intoto.jsonl`, the same Sigstore-signed SLSA v1 provenance as a DSSE envelope in the in-toto form that SLSA verifiers and OpenSSF Scorecard recognise.
+
 ## 0.1.2 (2026-12-16)
 
 - **Signed releases:** every GitHub release now carries the npm tarball, its SHA-256 checksum and a Sigstore-signed SLSA build-provenance bundle (`.sigstore.json`). The tarball attached to the release is byte-for-byte the one published to npm. Verify with `gh attestation verify <file>.tgz --repo MuhammadAiez/crowsnest`.

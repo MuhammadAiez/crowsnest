@@ -61,7 +61,8 @@ npm audit signatures
 ```
 
 Each GitHub release also carries the same tarball, its SHA-256 checksum and a
-Sigstore-signed build-provenance bundle (`*.sigstore.json`). To verify a
+Sigstore-signed build-provenance bundle (`*.sigstore.json`), and the same signed
+SLSA provenance as an in-toto DSSE envelope (`*.intoto.jsonl`). To verify a
 download came from this repository's release workflow:
 
 ```bash

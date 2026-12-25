@@ -97,7 +97,7 @@ permissions:
 steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     with: { fetch-depth: 0, persist-credentials: false }
-  - uses: MuhammadAiez/crowsnest@<commit-sha> # v0.1.2 (pin the release commit, like every action)
+  - uses: MuhammadAiez/crowsnest@<commit-sha> # v0.1.3 (pin the release commit, like every action)
     with:
       history: "true"
 ```
