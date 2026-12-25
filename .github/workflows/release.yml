@@ -63,5 +63,8 @@ jobs:
           BUNDLE: ${{ steps.attest.outputs.bundle-path }}
         run: |
           cp "$BUNDLE" "$FILE.sigstore.json"
+          # The same signed SLSA provenance as a DSSE envelope, in the in-toto
+          # .intoto.jsonl form that SLSA tooling and OpenSSF Scorecard look for.
+          jq -c '.dsseEnvelope' "$BUNDLE" > "$FILE.intoto.jsonl"
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "$TAG" --notes "See CHANGELOG.md."
-          gh release upload "$TAG" "$FILE" "$FILE.sha256" "$FILE.sigstore.json" --clobber
+          gh release upload "$TAG" "$FILE" "$FILE.sha256" "$FILE.sigstore.json" "$FILE.intoto.jsonl" --clobber

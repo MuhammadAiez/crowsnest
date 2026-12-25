@@ -3,7 +3,7 @@ import { RULES, RULE_MAP } from "./rules/catalog.js";
 import { SEVERITIES, sevRank } from "./util.js";
 import { failThreshold } from "./policy.js";
 
-export const VERSION = "0.1.2";
+export const VERSION = "0.1.3";
 const INFO_URI = "https://github.com/MuhammadAiez/crowsnest";
 
 /** @typedef {Awaited<ReturnType<typeof import("./scan.js").scan>>} ScanResult */
